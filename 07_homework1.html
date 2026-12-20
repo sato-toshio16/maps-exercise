@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>課題1：任意の軌跡を描く</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #102c49; }
+    h1 { font-size: 1.5rem; }
+    #map { height: 500px; max-height: 65vh; width: 100%; }
+    .note { line-height: 1.7; }
+    .pin { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border:3px solid white; border-radius:50%; color:white; font-weight:bold; box-shadow:0 2px 7px #0005; }
+    .start { background:#16865b; } .end { background:#d94b62; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <h1>課題1：任意の軌跡を描く</h1>
+  <p class="note">複数の地点をポリラインで結んだ軌跡です。月曜日に学内で確認する場合は、下の path の座標を学内の地点に差し替えてください。</p>
+  <div id="maps-key-panel"></div>
+  <div id="map"></div>
+  <script>
+    let map;
+    function initMap() {
+      // サンプル座標：課題提出時は公開してよい学内の地点に変更する
+      const path = [
+        { lat: 38.348484, lng: 140.839695 },
+        { lat: 38.3444747, lng: 140.8352201 },
+        { lat: 38.3353998, lng: 140.8395371 },
+        { lat: 38.3342597, lng: 140.8532995 }
+      ];
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: path[0], zoom: 14, mapId: "DEMO_MAP_ID"
+      });
+      new google.maps.Polyline({
+        map, path,
+        geodesic: true,
+        strokeColor: "#6A35C8",
+        strokeOpacity: 0.95,
+        strokeWeight: 6
+      });
+      const makePin = (label, className) => {
+        const el = document.createElement("div");
+        el.className = "pin " + className;
+        el.textContent = label;
+        return el;
+      };
+      new google.maps.marker.AdvancedMarkerElement({
+        map, position: path[0], title: "スタート", content: makePin("S", "start")
+      });
+      new google.maps.marker.AdvancedMarkerElement({
+        map, position: path[path.length - 1], title: "ゴール", content: makePin("G", "end")
+      });
+      const bounds = new google.maps.LatLngBounds();
+      path.forEach(point => bounds.extend(point));
+      map.fitBounds(bounds, 48);
+    }
+  </script>
+  <!-- Demo Keyはブラウザ内で入力。公開HTMLには記載しない -->
+  <script src="./maps-loader.js"></script>
+</body>
+</html>
