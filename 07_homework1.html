@@ -1,61 +1,54 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- ★課題用にタイトルを変更 -->
   <title>課題1：任意の軌跡を描く</title>
   <style>
     body { font-family: sans-serif; margin: 16px; color: #102c49; }
     h1 { font-size: 1.5rem; }
     #map { height: 500px; max-height: 65vh; width: 100%; }
-    .note { line-height: 1.7; }
-    .pin { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border:3px solid white; border-radius:50%; color:white; font-weight:bold; box-shadow:0 2px 7px #0005; }
-    .start { background:#16865b; } .end { background:#d94b62; }
+    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
+    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
   <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <!-- ★課題用に見出しを変更 -->
   <h1>課題1：任意の軌跡を描く</h1>
+  <p>複数の座標を線で結んで軌跡を表示します。</p>
   <div id="maps-key-panel"></div>
   <div id="map"></div>
   <script>
-    let map;
+    let map, marker;
+
     function initMap() {
-      // サンプル座標：課題提出時は公開してよい学内の地点に変更する
-      const path = [
-        { lat: 38.348484, lng: 140.839695 },
-        { lat: 38.3444747, lng: 140.8352201 },
-        { lat: 38.3353998, lng: 140.8395371 },
-        { lat: 38.3342597, lng: 140.8532995 }
-      ];
       map = new google.maps.Map(document.getElementById("map"), {
-        center: path[0], zoom: 14, mapId: "DEMO_MAP_ID"
+        center: {lat:38.348484, lng:140.839695},
+        zoom:15, mapId:"DEMO_MAP_ID"
       });
+      marker = new google.maps.marker.AdvancedMarkerElement({
+        map: map,
+        position: {lat:38.348484, lng:140.839695},
+        title: "指定地点"
+      });
+
+      // ★課題1：ここに任意の地点の座標を設定（提出時は公開してよい学内の地点に変更）
+      const path = [
+        {lat:38.348484, lng:140.839695},
+        {lat:38.3444747, lng:140.8352201},
+        {lat:38.3353998, lng:140.8395371},
+        {lat:38.3342597, lng:140.8532995}
+      ];
       new google.maps.Polyline({
-        map, path,
-        geodesic: true,
-        strokeColor: "#6A35C8",
-        strokeOpacity: 0.95,
-        strokeWeight: 6
+        map: map, path: path,
+        strokeColor: "#FF00FF", strokeWeight: 5
       });
-      const makePin = (label, className) => {
-        const el = document.createElement("div");
-        el.className = "pin " + className;
-        el.textContent = label;
-        return el;
-      };
-      new google.maps.marker.AdvancedMarkerElement({
-        map, position: path[0], title: "スタート", content: makePin("S", "start")
-      });
-      new google.maps.marker.AdvancedMarkerElement({
-        map, position: path[path.length - 1], title: "ゴール", content: makePin("G", "end")
-      });
-      const bounds = new google.maps.LatLngBounds();
-      path.forEach(point => bounds.extend(point));
-      map.fitBounds(bounds, 48);
+      map.setZoom(12);
     }
   </script>
-  <!-- Demo Keyはブラウザ内で入力。公開HTMLには記載しない -->
+  <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
   <script src="./maps-loader.js"></script>
 </body>
 </html>
